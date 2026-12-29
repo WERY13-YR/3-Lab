@@ -1,0 +1,440 @@
+\documentclass[oneside,a4paper,14pt]{extarticle}
+
+% Кодировка и язык
+\usepackage[T1,T2A]{fontenc}
+\usepackage[utf8]{inputenc}   % можно удалить, но пусть будет
+\usepackage[russian]{babel}
+
+% Поля страницы
+\usepackage[a4paper, top=20mm, bottom=20mm, left=30mm, right=10mm]{geometry}
+
+% Основные пакеты (дубли убраны)
+\usepackage{textcomp}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{mwe}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{amsmath, amsfonts, amsthm}
+\usepackage[all]{xy}
+\usepackage[breaklinks]{hyperref}
+\usepackage{titlesec}
+
+
+\usepackage{listings}
+\usepackage{color}
+
+
+\lstset{
+	basicstyle=\small\ttfamily,
+	keywordstyle=\color{blue}\bfseries,
+	commentstyle=\color{green!50!black},
+	stringstyle=\color{red},
+	numberstyle=\tiny\color{gray},
+	breaklines=true,
+	frame=single,
+	showstringspaces=false,
+	tabsize=2,
+	language=Python,   
+	captionpos=b
+}
+
+
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\renewcommand{\baselinestretch}{1.33}\normalsize
+\setlength{\parindent}{1.25cm}
+
+\begin{document}
+
+
+	\newpage\thispagestyle{empty}
+
+	\begin{center}
+		МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+		РОССИЙСКОЙ ФЕДЕРАЦИИ\\
+		ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ\\
+		ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ\\
+		«ВЯТСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ»\\
+		Институт математики и информационных систем\\
+		Факультет автоматики и вычислительной техники\\
+		Кафедра электронных вычислительных машин
+	\end{center}
+	\vspace{30mm}
+
+	\begin{center}
+		Отчёт по лабораторной работе №3\\
+		по дисциплине\\
+		«Программирование»\\
+	\end{center}
+	\vspace{40mm}
+
+	\noindent
+	\begin{tabular}{l r}
+		Выполнил студент гр. ИВТб-1304-06-00
+		\hspace{15mm} \rule[-1mm]{30mm}{0.15mm}\,/Шешин Н.С./ \\[2mm]
+		Проверил доцент кафедры ЭВМ \hfill
+		\rule[-1mm]{30mm}{0.15mm}\,/Баташев П.А./
+	\end{tabular}
+
+	\vfill
+	\begin{center}
+		Киров\\
+		2026
+	\end{center}
+
+
+\newpage
+\tolerance=2000
+\setlength{\emergencystretch}{3em}
+
+
+\newcommand{\sheet}[2]{%
+\begin{center}
+\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{img/#1.png}
+\end{center}
+\begin{center}
+Рис. #2~--- Схема алгоритма
+\end{center}}
+
+
+\newcommand{\scr}[1]{%
+\IfFileExists{img/#1}{\includegraphics[width=\linewidth]{img/#1}}{\fbox{\parbox[c][35mm][c]{0.9\linewidth}{\centering #1}}}}
+
+\newpage
+\section*{Цель работы}
+Освоить синтаксис построения процедур и функций, изучить способы передачи данных в подпрограммы, получить навыки организации минимального пользовательского интерфейса.
+
+\newpage
+\section*{Задания}
+\begin{enumerate}
+  \item Реализовать программу вычисления площади фигуры, ограниченной кривой и осью OX (в положительной части по оси OY). Язык программирования и уравнение кривой определены в вариантах.(Pascal)
+  \item Вычисление определенного интеграла должно выполняться численно, с применением метода из варианта. (Симпсона)
+  \item Пределы интегрирования вводятся пользователем.
+  \item Взаимодействие с пользователем должно осуществляться посредством case-меню.
+  \item Требуется реализовать возможность оценки погрешности полученного результата.
+  \item Необходимо использовать процедуры и функции там, где это целесообразно (программа должна содержать минимум одну процедуру, одну функцию, один пример передачи данных в подпрограммы по ссылке, один пример передачи данных в подпрограммы по значению).
+\end{enumerate}
+
+\newpage
+\section*{Задание.}
+\textbf{Исходные данные:}
+\begin{itemize}
+  \item язык программирования: Pascal;
+  \item уравнение кривой: $y = 2x^3 - x^2 + x + 15$;
+  \item метод вычисления интеграла: метод Симпсона.
+\end{itemize}
+
+
+\newpage
+\section*{Код программы}
+{\footnotesize
+\begin{verbatim}
+program Simpson;
+
+uses crt;
+
+var
+  a, b, step, h, s, exact, err, rel, root: real;
+  n, i, cur: integer;
+  k: char;
+  limitsOk, stepOk, sOk, exactOk: boolean;
+
+function Y(x: real): real;
+begin
+  Y := 2*x*x*x - x*x + x + 15;
+end;
+
+function Primitive(x: real): real;
+begin
+  Primitive := 2*(x*x*x*x/4) - x*x*x/3 + x*x/2 + 15*x;
+end;
+
+function FindRoot: real;
+var
+  lo, hi, mid: real;
+  j: integer;
+begin
+  lo := -10;
+  hi := 0;
+
+  for j := 1 to 100 do
+  begin
+    mid := (lo + hi) / 2;
+
+    if Y(mid) < 0 then
+      lo := mid
+    else
+      hi := mid;
+  end;
+
+  FindRoot := mid;
+end;
+
+function ReadNumber(msg: string; var v: real): boolean;
+var
+  t: string;
+  code: word;
+begin
+  ReadNumber := false;
+  write(msg);
+  readln(t);
+
+  if pos(',', t) > 0 then
+    writeln('Ошибка: дробные числа вводите через точку, например 0.5')
+  else
+  begin
+    val(t, v, code);
+
+    if (code = 0) and (v >= -10000) and (v <= 10000) then
+      ReadNumber := true
+    else
+      writeln('Ошибка: введите число от -10000 до 10000');
+  end;
+end;
+
+begin
+  root := FindRoot;
+  limitsOk := false;
+  stepOk := false;
+  sOk := false;
+  exactOk := false;
+  cur := 1;
+
+  repeat
+    ClrScr;
+    writeln('<<<<<<<<<< МЕНЮ >>>>>>>>>>');
+    writeln;
+
+    if cur = 1 then writeln('-> Ввод границ')          else writeln('   Ввод границ');
+    if cur = 2 then writeln('-> Ввод шага')            else writeln('   Ввод шага');
+    if cur = 3 then writeln('-> Информация о функции') else writeln('   Информация о функции');
+    if cur = 4 then writeln('-> Расчёт Симпсона')      else writeln('   Расчёт Симпсона');
+    if cur = 5 then writeln('-> Точный расчёт')        else writeln('   Точный расчёт');
+    if cur = 6 then writeln('-> Погрешности')          else writeln('   Погрешности');
+    if cur = 7 then writeln('-> Выход')                else writeln('   Выход');
+
+    writeln;
+    writeln('<<<<<< ТЕКУЩИЕ ПАРАМЕТРЫ >>>>>>');
+
+    if limitsOk then
+      writeln('Границы: [', a:0:2, '; ', b:0:2, ']')
+    else
+      writeln('Границы: не заданы');
+
+    if stepOk then
+      writeln('Шаг: ', step:0:4)
+    else
+      writeln('Шаг: не задан');
+
+    k := ReadKey;
+
+    if k = #0 then
+    begin
+      k := ReadKey;
+
+      if k = #72 then cur := cur - 1;
+      if k = #80 then cur := cur + 1;
+      if cur < 1 then cur := 7;
+      if cur > 7 then cur := 1;
+
+      k := 'x';
+    end;
+
+    if (k = #10) or (k = ' ') then
+      k := #13;
+
+    if (k = #13) and (cur <> 7) then
+    begin
+      ClrScr;
+
+      case cur of
+        1:
+          begin
+            limitsOk := ReadNumber('Левая граница: ', a) and
+                        ReadNumber('Правая граница: ', b);
+
+            if limitsOk and (a < root) then
+            begin
+              a := root;
+              writeln('Левая граница заменена на корень: ', a:0:6);
+            end;
+
+            if limitsOk and (b <= a) then
+            begin
+              limitsOk := false;
+              writeln('Правая должна быть больше левой');
+            end;
+
+            sOk := false;
+            exactOk := false;
+          end;
+
+        2:
+          begin
+            stepOk := ReadNumber('Шаг: ', step) and (step > 0);
+
+            if not stepOk then
+              writeln('Шаг должен быть больше 0');
+
+            sOk := false;
+          end;
+
+        3:
+          begin
+            writeln('Функция: y = 2x^3 - x^2 + x + 15');
+            writeln('Корень: ', root:0:6);
+            writeln('Метод: Симпсона');
+            writeln('Первообразная: x^4/2 - x^3/3 + x^2/2 + 15x');
+          end;
+
+        4:
+          if not (limitsOk and stepOk) then
+            writeln('Сначала введите границы и шаг')
+          else if (b - a) / step > 10000 then
+            writeln('Шаг слишком маленький')
+          else
+          begin
+            n := trunc((b - a) / step);
+
+            if n mod 2 <> 0 then
+              n := n + 1;
+
+            if n < 2 then
+              n := 2;
+
+            h := (b - a) / n;
+            s := Y(a) + Y(b);
+
+            for i := 1 to n - 1 do
+              if i mod 2 <> 0 then
+                s := s + Y(a + i*h) * 4
+              else
+                s := s + Y(a + i*h) * 2;
+
+            s := s * h / 3;
+            sOk := true;
+            writeln('Итог: ', s:0:6);
+          end;
+
+        5:
+          if not limitsOk then
+            writeln('Сначала введите границы')
+          else
+          begin
+            exact := Primitive(b) - Primitive(a);
+            exactOk := true;
+            writeln('Точный ответ: ', exact:0:6);
+          end;
+
+        6:
+          if not (sOk and exactOk) then
+            writeln('Сначала выполните оба расчёта')
+          else
+          begin
+            err := exact - s;
+
+            if err < 0 then
+              err := -err;
+
+            writeln('Абсолютная погрешность: ', err:0:6);
+
+            if exact <> 0 then
+            begin
+              rel := err / exact * 100;
+
+              if rel < 0 then
+                rel := -rel;
+
+              writeln('Относительная погрешность: ', rel:0:6, '%');
+            end
+            else
+              writeln('Относительную посчитать нельзя');
+          end;
+      end;
+
+      writeln;
+      writeln('Нажмите Enter');
+      readln;
+    end;
+  until (k = #13) and (cur = 7);
+end.
+\end{verbatim}
+}
+
+% ===================== Схемы алгоритмов =====================
+\newpage
+\section*{Схема алгоритмов: основная программа}
+\sheet{simpson_01_main_1}{1}
+
+\newpage
+\sheet{simpson_01b_main_1b}{2}
+
+\newpage
+\sheet{simpson_02_main_2}{3}
+
+\newpage
+\sheet{simpson_03_main_3.drawio}{4}
+
+\newpage
+\sheet{simpson_04_case1}{5}
+
+\newpage
+\sheet{simpson_05_case2}{6}
+
+\newpage
+\sheet{simpson_06_case3}{7}
+
+\newpage
+\sheet{simpson_07_case4_1}{8}
+
+\newpage
+\sheet{simpson_08_case4_2}{9}
+
+\newpage
+\sheet{simpson_09_case5}{10}
+
+\newpage
+\sheet{simpson_10_case6}{11}
+
+\newpage
+\section*{Схема алгоритмов: функция Y}
+\sheet{simpson_11_Y.drawio}{12}
+
+\newpage
+\section*{Схема алгоритмов: функция Primitive}
+\sheet{simpson_12_Primitive.drawio}{13}
+
+\newpage
+\section*{Схема алгоритмов: функция FindRoot}
+\sheet{simpson_13_FindRoot}{14}
+
+\newpage
+\section*{Схема алгоритмов: функция ReadNumber}
+\sheet{144}{15}
+
+% ===================== Вывод =====================
+\newpage
+\section*{Вывод}
+В ходе лабораторной работы освоен синтаксис построения процедур и функций, изучены способы передачи данных в подпрограммы, получены навыки организации минимального пользовательского интерфейса.
+
+% ===================== Приложение А =====================
+\newpage
+\section*{Приложение А}
+\subsection*{Результаты работы программы}
+
+\begin{center}
+\begin{tabular}{@{}p{0.40\textwidth}@{\hspace{0.03\textwidth}}p{0.40\textwidth}@{}}
+\scr{scr1.png} & \scr{scr5.png} \\[3mm]
+\scr{scr2.png} & \scr{scr6.png} \\[3mm]
+\scr{scr3.png} & \scr{scr7.png} \\[3mm]
+\scr{scr4.png} & \scr{scr8.png}
+\end{tabular}
+
+\vspace{3mm}
+Рис. 16~--- Скриншоты работы программы
+\end{center}
+
+\end{document}
